@@ -1,157 +1,216 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <title>Login</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      height: 100vh;
-      background: linear-gradient(135deg, #4facfe, #00f2fe);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .login-container {
-      background: white;
-      padding: 40px;
-      border-radius: 10px;
-      width: 100%;
-      max-width: 350px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    }
-
-    .login-container h2 {
-      text-align: center;
-      margin-bottom: 20px;
-      color: #333;
-    }
-
-    .input-group {
-      margin-bottom: 15px;
-    }
-
-    .input-group label {
-      display: block;
-      margin-bottom: 5px;
-      font-size: 14px;
-      color: #555;
-    }
-
-    .input-group input {
-      width: 100%;
-      padding: 10px;
-      border-radius: 5px;
-      border: 1px solid #ccc;
-      outline: none;
-      transition: 0.3s;
-    }
-
-    .input-group input:focus {
-      border-color: #4facfe;
-    }
-
-    button {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 5px;
-      background: #4facfe;
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-      transition: 0.3s;
-    }
-
-    button:hover {
-      background: #3b8edb;
-    }
-
-    .footer {
-      margin-top: 15px;
-      text-align: center;
-      font-size: 13px;
-    }
-
-    .footer a {
-      color: #4facfe;
-      text-decoration: none;
-    }
-
-    .error {
-      color: red;
-      font-size: 13px;
-      margin-bottom: 10px;
-      display: none;
-    }
-  </style>
-</head>
-
-<body>
-
-  <div class="login-container">
-    <h2>Login</h2>
-
-    <div class="error" id="errorMsg">Usuário ou senha inválidos</div>
-
-    <form id="loginForm">
-      <div class="input-group">
-        <label>Email</label>
-        <input type="email" id="email" required>
-      </div>
-
-      <div class="input-group">
-        <label>Senha</label>
-        <input type="password" id="password" required>
-      </div>
-
-      <button type="submit">Entrar</button>
-    </form>
-
-    <div class="footer">
-      <p>Não tem conta? <a href="#">Cadastrar</a></p>
-    </div>
-  </div>
-
-  <script>
-    const form = document.getElementById("loginForm");
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
-
-      try {
-        const response = await fetch("http://localhost:8080/login", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ email, password })
-        });
-
-        if (response.ok) {
-          // sucesso
-          window.location.href = "/dashboard.html";
-        } else {
-          document.getElementById("errorMsg").style.display = "block";
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Criar conta</title>
+    <style>
+        :root {
+            --bg: #f4ecdf;
+            --card: rgba(255, 251, 246, 0.86);
+            --ink: #213033;
+            --muted: #647174;
+            --line: rgba(33, 48, 51, 0.14);
+            --brand: #2f6b5f;
+            --brand-soft: #dbe9e3;
+            --accent: #cd6b3f;
+            --danger: #ba4a4a;
         }
 
-      } catch (error) {
-        console.error("Erro ao conectar com backend:", error);
-      }
-    });
-  </script>
+        * {
+            box-sizing: border-box;
+        }
 
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top left, rgba(47, 107, 95, 0.24), transparent 30%),
+                radial-gradient(circle at bottom right, rgba(205, 107, 63, 0.2), transparent 32%),
+                linear-gradient(160deg, #f9f3e8 0%, #f2e8d6 52%, #eadfca 100%);
+        }
+
+        .card {
+            width: min(520px, 100%);
+            padding: 34px;
+            border-radius: 28px;
+            background: var(--card);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            box-shadow: 0 24px 60px rgba(84, 68, 47, 0.16);
+            backdrop-filter: blur(12px);
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: var(--brand-soft);
+            color: var(--brand);
+            font-size: 0.85rem;
+            font-weight: 800;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            margin-bottom: 14px;
+        }
+
+        h1 {
+            margin: 0 0 8px;
+            font-size: 2.3rem;
+            letter-spacing: -0.04em;
+        }
+
+        .intro {
+            margin: 0 0 24px;
+            color: var(--muted);
+            line-height: 1.6;
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+        }
+
+        label {
+            font-weight: 700;
+            font-size: 0.92rem;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 15px;
+            border: 1px solid var(--line);
+            background: rgba(255, 255, 255, 0.9);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus {
+            border-color: rgba(47, 107, 95, 0.7);
+            box-shadow: 0 0 0 4px rgba(47, 107, 95, 0.12);
+        }
+
+        button {
+            border: none;
+            border-radius: 15px;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, var(--brand), #4e8c7f);
+            color: white;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 24px rgba(47, 107, 95, 0.24);
+        }
+
+        .message {
+            display: none;
+            padding: 12px 14px;
+            border-radius: 14px;
+            font-size: 0.92rem;
+            font-weight: 600;
+        }
+
+        .message.show {
+            display: block;
+        }
+
+        .message.error {
+            background: rgba(186, 74, 74, 0.1);
+            color: var(--danger);
+        }
+
+        .tip {
+            margin-top: 18px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .tip a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 700;
+        }
+    </style>
+</head>
+<body>
+<section class="card">
+    <span class="badge">Novo acesso</span>
+    <h1>Criar conta</h1>
+    <p class="intro">
+        Registre um usuario para acessar o painel e comecar a organizar os agendamentos de visitas.
+    </p>
+
+    <div class="message" id="errorMsg"></div>
+
+    <form method="post" id="cadastroForm">
+        <div class="field">
+            <label for="username">Nome de usuario</label>
+            <input type="text" name="nome" id="username" placeholder="Digite seu nome" required>
+        </div>
+
+        <div class="field">
+            <label for="email">Email</label>
+            <input type="email" name="email" id="email" placeholder="voce@empresa.com" required>
+        </div>
+
+        <div class="field">
+            <label for="password">Senha</label>
+            <input type="password" name="senha" id="password" placeholder="Crie sua senha" required>
+        </div>
+
+        <div class="field">
+            <label for="confirmPassword">Confirmar senha</label>
+            <input type="password" id="confirmPassword" placeholder="Repita a senha" required>
+        </div>
+
+        <button type="submit">Cadastrar</button>
+    </form>
+
+    <div class="tip">
+        Ja tem conta? <a href="/login">Voltar para login</a>
+    </div>
+</section>
+
+<script>
+    const form = document.getElementById("cadastroForm");
+    const errorMsg = document.getElementById("errorMsg");
+
+    form.addEventListener("submit", (event) => {
+        const password = document.getElementById("password").value;
+        const confirmPassword = document.getElementById("confirmPassword").value;
+
+        if (password !== confirmPassword) {
+            event.preventDefault();
+            errorMsg.textContent = "As senhas precisam ser iguais.";
+            errorMsg.className = "message show error";
+            return;
+        }
+
+        if (password.length < 6) {
+            event.preventDefault();
+            errorMsg.textContent = "A senha deve ter pelo menos 6 caracteres.";
+            errorMsg.className = "message show error";
+            return;
+        }
+
+        errorMsg.textContent = "";
+        errorMsg.className = "message";
+    });
+</script>
 </body>
 </html>

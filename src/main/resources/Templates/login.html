@@ -1,157 +1,228 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8">
-  <title>Login</title>
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
-  <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-      font-family: Arial, sans-serif;
-    }
-
-    body {
-      height: 100vh;
-      background: linear-gradient(135deg, #4facfe, #00f2fe);
-      display: flex;
-      justify-content: center;
-      align-items: center;
-    }
-
-    .login-container {
-      background: white;
-      padding: 40px;
-      border-radius: 10px;
-      width: 100%;
-      max-width: 350px;
-      box-shadow: 0 10px 25px rgba(0,0,0,0.2);
-    }
-
-    .login-container h2 {
-      text-align: center;
-      margin-bottom: 20px;
-      color: #333;
-    }
-
-    .input-group {
-      margin-bottom: 15px;
-    }
-
-    .input-group label {
-      display: block;
-      margin-bottom: 5px;
-      font-size: 14px;
-      color: #555;
-    }
-
-    .input-group input {
-      width: 100%;
-      padding: 10px;
-      border-radius: 5px;
-      border: 1px solid #ccc;
-      outline: none;
-      transition: 0.3s;
-    }
-
-    .input-group input:focus {
-      border-color: #4facfe;
-    }
-
-    button {
-      width: 100%;
-      padding: 12px;
-      border: none;
-      border-radius: 5px;
-      background: #4facfe;
-      color: white;
-      font-size: 16px;
-      cursor: pointer;
-      transition: 0.3s;
-    }
-
-    button:hover {
-      background: #3b8edb;
-    }
-
-    .footer {
-      margin-top: 15px;
-      text-align: center;
-      font-size: 13px;
-    }
-
-    .footer a {
-      color: #4facfe;
-      text-decoration: none;
-    }
-
-    .error {
-      color: red;
-      font-size: 13px;
-      margin-bottom: 10px;
-      display: none;
-    }
-  </style>
-</head>
-
-<body>
-
-  <div class="login-container">
-    <h2>Login</h2>
-
-    <div class="error" id="errorMsg">Usuário ou senha inválidos</div>
-
-    <form id="loginForm">
-      <div class="input-group">
-        <label>Email</label>
-        <input type="email" id="email" required>
-      </div>
-
-      <div class="input-group">
-        <label>Senha</label>
-        <input type="password" id="password" required>
-      </div>
-
-      <button type="submit">Entrar</button>
-    </form>
-
-    <div class="footer">
-      <p>Não tem conta? <a href="#">Cadastrar</a></p>
-    </div>
-  </div>
-
-  <script>
-    const form = document.getElementById("loginForm");
-
-    form.addEventListener("submit", async (e) => {
-      e.preventDefault();
-
-      const email = document.getElementById("email").value;
-      const password = document.getElementById("password").value;
-
-      try {
-        const response = await fetch("http://localhost:8080/login", {
-          method: "POST",
-          headers: {
-            "Content-Type": "application/json"
-          },
-          body: JSON.stringify({ email, password })
-        });
-
-        if (response.ok) {
-          // sucesso
-          window.location.href = "/dashboard.html";
-        } else {
-          document.getElementById("errorMsg").style.display = "block";
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login</title>
+    <style>
+        :root {
+            --paper: #fbf5ed;
+            --ink: #20292b;
+            --muted: #617073;
+            --line: rgba(32, 41, 43, 0.14);
+            --brand: #c55b32;
+            --brand-strong: #8f3d20;
+            --accent: #295f54;
+            --white: rgba(255, 255, 255, 0.9);
         }
 
-      } catch (error) {
-        console.error("Erro ao conectar com backend:", error);
-      }
-    });
-  </script>
+        * {
+            box-sizing: border-box;
+        }
 
+        body {
+            margin: 0;
+            min-height: 100vh;
+            display: grid;
+            place-items: center;
+            padding: 20px;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--ink);
+            background:
+                radial-gradient(circle at top, rgba(197, 91, 50, 0.28), transparent 32%),
+                radial-gradient(circle at bottom right, rgba(41, 95, 84, 0.24), transparent 30%),
+                linear-gradient(160deg, #f8f0e5 0%, #f3ebdf 48%, #ece0cb 100%);
+        }
+
+        .login-layout {
+            width: min(1080px, 100%);
+            display: grid;
+            grid-template-columns: 1.1fr 0.9fr;
+            background: rgba(255, 251, 246, 0.72);
+            border: 1px solid rgba(255, 255, 255, 0.7);
+            border-radius: 28px;
+            overflow: hidden;
+            box-shadow: 0 24px 60px rgba(95, 67, 43, 0.18);
+            backdrop-filter: blur(14px);
+        }
+
+        .brand-panel {
+            padding: 42px;
+            background:
+                linear-gradient(160deg, rgba(32, 41, 43, 0.92), rgba(52, 72, 66, 0.96)),
+                linear-gradient(140deg, rgba(197, 91, 50, 0.35), rgba(41, 95, 84, 0.3));
+            color: #fff8f2;
+            display: grid;
+            align-content: space-between;
+            gap: 24px;
+        }
+
+        .eyebrow {
+            display: inline-block;
+            padding: 8px 14px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.12);
+            font-size: 0.85rem;
+            font-weight: 700;
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+        }
+
+        .brand-panel h1 {
+            margin: 14px 0 12px;
+            font-size: clamp(2.2rem, 4vw, 4rem);
+            line-height: 0.98;
+            letter-spacing: -0.04em;
+        }
+
+        .brand-panel p {
+            margin: 0;
+            max-width: 480px;
+            color: rgba(255, 248, 242, 0.78);
+            line-height: 1.65;
+        }
+
+        .highlight {
+            padding: 18px;
+            border-radius: 20px;
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .highlight strong {
+            display: block;
+            margin-bottom: 6px;
+            font-size: 1.05rem;
+        }
+
+        .form-panel {
+            padding: 42px;
+            display: grid;
+            align-content: center;
+            background: rgba(255, 252, 247, 0.78);
+        }
+
+        .form-panel h2 {
+            margin: 0 0 8px;
+            font-size: 2rem;
+        }
+
+        .form-panel > p {
+            margin: 0 0 24px;
+            color: var(--muted);
+            line-height: 1.55;
+        }
+
+        form {
+            display: grid;
+            gap: 16px;
+        }
+
+        .field {
+            display: grid;
+            gap: 8px;
+        }
+
+        label {
+            font-size: 0.92rem;
+            font-weight: 700;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border-radius: 15px;
+            border: 1px solid var(--line);
+            background: var(--white);
+            outline: none;
+            transition: border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        input:focus {
+            border-color: rgba(197, 91, 50, 0.7);
+            box-shadow: 0 0 0 4px rgba(197, 91, 50, 0.12);
+        }
+
+        button {
+            border: none;
+            border-radius: 15px;
+            padding: 14px 18px;
+            background: linear-gradient(135deg, var(--brand), #de8a52);
+            color: white;
+            font-size: 1rem;
+            font-weight: 800;
+            cursor: pointer;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+
+        button:hover {
+            transform: translateY(-1px);
+            box-shadow: 0 14px 24px rgba(197, 91, 50, 0.25);
+        }
+
+        .helper {
+            margin-top: 18px;
+            text-align: center;
+            color: var(--muted);
+        }
+
+        .helper a {
+            color: var(--accent);
+            text-decoration: none;
+            font-weight: 700;
+        }
+
+        @media (max-width: 860px) {
+            .login-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .brand-panel,
+            .form-panel {
+                padding: 28px;
+            }
+        }
+    </style>
+</head>
+<body>
+<main class="login-layout">
+    <section class="brand-panel">
+        <div>
+            <span class="eyebrow">Nutri Agenda</span>
+            <h1>Visitas tecnicas com menos atrito.</h1>
+            <p>
+                Centralize a operacao da equipe, acompanhe restaurantes cadastrados
+                e organize os agendamentos em uma interface simples e direta.
+            </p>
+        </div>
+
+        <div class="highlight">
+            <strong>Fluxo pensado para rotina real</strong>
+            <p>Cadastre profissionais, restaurantes e acompanhe o status das visitas em um unico painel.</p>
+        </div>
+    </section>
+
+    <section class="form-panel">
+        <h2>Entrar</h2>
+        <p>Use seu email e senha para acessar o painel de agendamentos.</p>
+
+        <form action="/logar" method="POST">
+            <div class="field">
+                <label for="email">Email</label>
+                <input type="email" name="email" id="email" placeholder="seuemail@empresa.com" required>
+            </div>
+
+            <div class="field">
+                <label for="password">Senha</label>
+                <input type="password" name="senha" id="password" placeholder="Digite sua senha" required>
+            </div>
+
+            <button type="submit">Acessar painel</button>
+        </form>
+
+        <div class="helper">
+            Ainda nao tem conta? <a href="/cadastroUsuario">Criar acesso</a>
+        </div>
+    </section>
+</main>
 </body>
 </html>

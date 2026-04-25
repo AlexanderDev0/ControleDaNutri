@@ -1,10 +1,926 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-BR" xmlns:th="http://www.thymeleaf.org">
 <head>
-  <meta charset="UTF-8">
-  <title>$Title$</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Painel de Visitas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <style>
+        :root {
+            --bg:
+                    radial-gradient(circle at top left, rgba(255, 209, 102, 0.42), transparent 30%),
+                    radial-gradient(circle at right, rgba(52, 168, 83, 0.18), transparent 28%),
+                    linear-gradient(135deg, #f6f1e8 0%, #eef7f0 48%, #ecf4fb 100%);
+            --panel-bg: rgba(255, 255, 255, 0.86);
+            --panel-border: rgba(16, 32, 51, 0.08);
+            --text-main: #102033;
+            --text-muted: #4f6375;
+            --accent: #0d6832;
+            --accent-soft: rgba(13, 104, 50, 0.12);
+            --warm: #8a5a18;
+            --shadow: 0 22px 60px rgba(16, 32, 51, 0.08);
+            --sidebar-width: 300px;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            min-height: 100vh;
+            margin: 0;
+            font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+        }
+
+        .app-shell {
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: var(--sidebar-width);
+            min-height: 100vh;
+            background: var(--panel-bg);
+            border-right: 1px solid var(--panel-border);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(12px);
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1030;
+            padding: 1.5rem 1.25rem;
+        }
+
+        .sidebar-brand {
+            border: 1px solid rgba(16, 32, 51, 0.06);
+            border-radius: 1.5rem;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.95), rgba(255, 248, 238, 0.85));
+            padding: 1.25rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .sidebar-brand .eyebrow {
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: 0.78rem;
+            font-weight: 700;
+            color: var(--warm);
+        }
+
+        .sidebar-brand h1 {
+            font-size: 1.7rem;
+            line-height: 1.05;
+            margin: 0.35rem 0 0.65rem;
+        }
+
+        .sidebar-brand p {
+            margin: 0;
+            color: var(--text-muted);
+        }
+
+        .sidebar .nav-pills {
+            gap: 0.65rem;
+        }
+
+        .sidebar .nav-link {
+            border-radius: 1rem;
+            color: var(--text-main);
+            background: transparent;
+            padding: 0.95rem 1rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .sidebar .nav-link:hover,
+        .sidebar .nav-link:focus {
+            background: rgba(16, 32, 51, 0.06);
+            color: var(--text-main);
+        }
+
+        .sidebar .nav-link.active {
+            background: linear-gradient(135deg, var(--accent), #4f9d47);
+            color: #fff;
+            box-shadow: 0 16px 28px rgba(13, 104, 50, 0.22);
+        }
+
+        .sidebar-footer {
+            margin-top: 1.5rem;
+            border-radius: 1.25rem;
+            background: rgba(16, 32, 51, 0.05);
+            padding: 1rem;
+            color: var(--text-muted);
+        }
+
+        .sidebar-toggle {
+            position: fixed;
+            top: 1rem;
+            left: 1rem;
+            z-index: 1040;
+            border: 0;
+            border-radius: 999px;
+            width: 48px;
+            height: 48px;
+            background: linear-gradient(135deg, var(--accent), #4f9d47);
+            color: #fff;
+            box-shadow: 0 16px 28px rgba(13, 104, 50, 0.22);
+        }
+
+        .main-content {
+            margin-left: var(--sidebar-width);
+            padding: 1.5rem;
+        }
+
+        .page-header,
+        .content-card {
+            border: 1px solid var(--panel-border);
+            border-radius: 1.75rem;
+            background: var(--panel-bg);
+            box-shadow: var(--shadow);
+            backdrop-filter: blur(12px);
+        }
+
+        .page-header {
+            padding: 1.75rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .page-header .eyebrow {
+            margin: 0 0 0.4rem;
+            text-transform: uppercase;
+            letter-spacing: 0.12em;
+            font-size: 0.8rem;
+            font-weight: 700;
+            color: var(--warm);
+        }
+
+        .page-header h2 {
+            margin: 0;
+            font-size: clamp(1.8rem, 2vw, 2.5rem);
+        }
+
+        .page-header p {
+            margin: 0.6rem 0 0;
+            color: var(--text-muted);
+            max-width: 720px;
+        }
+
+        .content-card {
+            padding: 1.5rem;
+            height: 100%;
+        }
+
+        .content-card h3 {
+            margin-bottom: 0.35rem;
+            font-size: 1.2rem;
+        }
+
+        .content-card .card-text {
+            color: var(--text-muted);
+        }
+
+        .stat-card {
+            border-radius: 1.25rem;
+            padding: 1rem 1.1rem;
+            background: rgba(16, 32, 51, 0.05);
+            height: 100%;
+        }
+
+        .stat-card span {
+            display: block;
+            color: var(--text-muted);
+            margin-bottom: 0.4rem;
+        }
+
+        .stat-card strong {
+            font-size: 2rem;
+            line-height: 1;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 0.95rem;
+            padding: 0.85rem 1rem;
+            border-color: rgba(16, 32, 51, 0.12);
+            background: rgba(248, 251, 253, 0.95);
+        }
+
+        .form-control:focus,
+        .form-select:focus {
+            border-color: rgba(13, 104, 50, 0.45);
+            box-shadow: 0 0 0 0.25rem rgba(13, 104, 50, 0.12);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--accent), #4f9d47);
+            border: 0;
+            border-radius: 999px;
+            padding-inline: 1.2rem;
+            font-weight: 700;
+        }
+
+        .btn-outline-secondary,
+        .btn-light {
+            border-radius: 999px;
+            font-weight: 600;
+        }
+
+        .section-view {
+            display: none;
+        }
+
+        .section-view.active {
+            display: block;
+        }
+
+        .list-group-item {
+            border: 0;
+            border-bottom: 1px solid rgba(16, 32, 51, 0.08);
+            padding-inline: 0;
+            padding-block: 1rem;
+            background: transparent;
+        }
+
+        .list-group-item:last-child {
+            border-bottom: 0;
+        }
+
+        .table-responsive {
+            border-radius: 1.25rem;
+            background: rgba(255, 255, 255, 0.72);
+        }
+
+        .table > :not(caption) > * > * {
+            padding: 0.9rem 0.85rem;
+            vertical-align: middle;
+            border-bottom-color: rgba(16, 32, 51, 0.08);
+        }
+
+        .badge-status {
+            border-radius: 999px;
+            padding: 0.55rem 0.8rem;
+            font-size: 0.75rem;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+        }
+
+        .badge-Agendadas {
+            background: rgba(138, 90, 24, 0.14);
+            color: var(--warm);
+        }
+
+        .badge-Canceladas {
+            background: rgba(176, 34, 34, 0.12);
+            color: #8d2222;
+        }
+
+        .badge-Realizadas {
+            background: rgba(13, 104, 50, 0.12);
+            color: var(--accent);
+        }
+
+        .feedback {
+            display: none;
+            margin-top: 1rem;
+            border-radius: 1rem;
+            padding: 0.85rem 1rem;
+            font-weight: 600;
+        }
+
+        .feedback.show {
+            display: block;
+        }
+
+        .feedback.success {
+            background: rgba(13, 104, 50, 0.12);
+            color: var(--accent);
+        }
+
+        .feedback.error {
+            background: rgba(176, 34, 34, 0.12);
+            color: #8d2222;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 1.5rem 0.5rem;
+        }
+
+        @media (max-width: 991.98px) {
+            .sidebar {
+                transform: translateX(-100%);
+                transition: transform 0.25s ease;
+                width: min(86vw, 320px);
+            }
+
+            .sidebar.show {
+                transform: translateX(0);
+            }
+
+            .main-content {
+                margin-left: 0;
+                padding-top: 4.75rem;
+            }
+        }
+
+        @media (min-width: 992px) {
+            .sidebar-toggle {
+                display: none;
+            }
+        }
+    </style>
 </head>
 <body>
-$END$
+<button class="sidebar-toggle d-lg-none" type="button" id="sidebarToggle" aria-label="Abrir menu">
+    <i class="bi bi-list fs-4"></i>
+</button>
+
+<div class="app-shell">
+    <aside class="sidebar" id="sidebar">
+        <div class="sidebar-brand">
+            <div class="eyebrow">Agenda Nutri</div>
+            <h1>Painel operacional</h1>
+            <p>
+                Bem-vindo,
+                <strong th:text="${nome != null and !#strings.isEmpty(nome)} ? ${nome} : 'usuario'">usuario</strong>.
+            </p>
+        </div>
+
+        <nav class="nav nav-pills flex-column" id="sidebarNav">
+            <button class="nav-link active" type="button" data-section="dashboard">
+                <i class="bi bi-grid"></i>
+                <span>Dashboard</span>
+            </button>
+            <button class="nav-link" type="button" data-section="nutricionistas">
+                <i class="bi bi-person-badge"></i>
+                <span>Nutricionista</span>
+            </button>
+            <button class="nav-link" type="button" data-section="restaurantes">
+                <i class="bi bi-shop"></i>
+                <span>Restaurante</span>
+            </button>
+        </nav>
+
+        <div class="sidebar-footer">
+            Use a barra lateral para alternar entre cadastro e consulta sem recarregar a pagina.
+        </div>
+    </aside>
+
+    <main class="main-content">
+        <section class="page-header">
+            <p class="eyebrow">Gestao de visitas</p>
+            <h2 id="pageTitle">Dashboard</h2>
+            <p id="pageSubtitle">Monte agendamentos e acompanhe a agenda de visitas em um unico fluxo.</p>
+        </section>
+
+        <section class="section-view active" id="view-dashboard">
+            <div class="container-fluid px-0">
+                <div class="row g-4 mb-4">
+                    <div class="col-12 col-xl-8">
+                        <div class="content-card">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                                <div>
+                                    <h3>Novo Agendamento</h3>
+                                    <p class="card-text mb-0">Selecione nutricionista, restaurante, data e horario.</p>
+                                </div>
+                            </div>
+
+                            <form id="agendamentoForm" class="row g-3">
+                                <div class="col-12 col-md-6">
+                                    <label for="agNutricionista" class="form-label">Nutricionista</label>
+                                    <select id="agNutricionista" class="form-select" required>
+                                        <option value="">Selecione</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="agRestaurante" class="form-label">Restaurante</label>
+                                    <select id="agRestaurante" class="form-select" required>
+                                        <option value="">Selecione</option>
+                                    </select>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="agData" class="form-label">Data</label>
+                                    <input id="agData" type="date" class="form-control" required>
+                                </div>
+                                <div class="col-12 col-md-6">
+                                    <label for="agHora" class="form-label">Hora</label>
+                                    <input id="agHora" type="time" class="form-control" required>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-success">Criar agendamento</button>
+                                </div>
+                            </form>
+
+                            <div class="feedback" id="agendamentoMessage"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-xl-4">
+                        <div class="row g-3">
+                            <div class="col-12">
+                                <div class="stat-card">
+                                    <span>Visitas</span>
+                                    <strong id="visitCount">0</strong>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="stat-card">
+                                    <span>Nutricionistas</span>
+                                    <strong id="nutritionistCount">0</strong>
+                                </div>
+                            </div>
+                            <div class="col-12">
+                                <div class="stat-card">
+                                    <span>Restaurantes</span>
+                                    <strong id="restaurantCount">0</strong>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-4">
+                    <div class="col-12">
+                        <div class="content-card">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-3 mb-3">
+                                <div>
+                                    <h3>Agenda de Visitas</h3>
+                                    <p class="card-text mb-0">Atualize o status diretamente na tabela.</p>
+                                </div>
+                                <button type="button" class="btn btn-outline-secondary" id="reloadVisitsButton">Recarregar</button>
+                            </div>
+
+                            <div class="feedback" id="visitasMessage"></div>
+
+                            <div class="table-responsive">
+                                <table class="table align-middle mb-0">
+                                    <thead>
+                                    <tr>
+                                        <th>Data</th>
+                                        <th>Hora</th>
+                                        <th>Nutricionista</th>
+                                        <th>Restaurante</th>
+                                        <th>Status</th>
+                                        <th>Atualizar</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody id="visitasTableBody">
+                                    <tr>
+                                        <td colspan="6" class="empty-state">Carregando visitas...</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-view" id="view-nutricionistas">
+            <div class="container-fluid px-0">
+                <div class="row g-4">
+                    <div class="col-12 col-xl-4">
+                        <div class="content-card">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                                <div>
+                                    <h3>Criar Nutricionista</h3>
+                                    <p class="card-text mb-0">Cadastre um novo profissional.</p>
+                                </div>
+                            </div>
+
+                            <form id="nutricionistaForm" class="row g-3">
+                                <div class="col-12">
+                                    <label for="nutriNome" class="form-label">Nome</label>
+                                    <input id="nutriNome" name="nome" class="form-control" required>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-success">Criar Nutricionista</button>
+                                </div>
+                            </form>
+
+                            <div class="feedback" id="nutricionistaMessage"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-xl-8">
+                        <div class="content-card">
+                            <h3>Nutricionistas cadastrados</h3>
+                            <p class="card-text mb-3">Lista atualizada sem recarregar a pagina.</p>
+                            <div class="list-group list-group-flush" id="nutricionistasList">
+                                <div class="empty-state">Carregando nutricionistas...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section-view" id="view-restaurantes">
+            <div class="container-fluid px-0">
+                <div class="row g-4">
+                    <div class="col-12 col-xl-4">
+                        <div class="content-card">
+                            <div class="d-flex justify-content-between align-items-start flex-wrap gap-2 mb-3">
+                                <div>
+                                    <h3>Criar Restaurante</h3>
+                                    <p class="card-text mb-0">Cadastre um novo restaurante.</p>
+                                </div>
+                            </div>
+
+                            <form id="restauranteForm" class="row g-3">
+                                <div class="col-12">
+                                    <label for="restNome" class="form-label">Nome</label>
+                                    <input id="restNome" name="nome" class="form-control" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="restEndereco" class="form-label">Endereco</label>
+                                    <input id="restEndereco" name="endereco" class="form-control" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="restCep" class="form-label">CEP</label>
+                                    <input id="restCep" name="cep" class="form-control" required>
+                                </div>
+                                <div class="col-12">
+                                    <label for="restTelefone" class="form-label">Telefone</label>
+                                    <input id="restTelefone" name="telefone" class="form-control" required>
+                                </div>
+                                <div class="col-12">
+                                    <button type="submit" class="btn btn-success">Criar Restaurante</button>
+                                </div>
+                            </form>
+
+                            <div class="feedback" id="restauranteMessage"></div>
+                        </div>
+                    </div>
+
+                    <div class="col-12 col-xl-8">
+                        <div class="content-card">
+                            <h3>Restaurantes cadastrados</h3>
+                            <p class="card-text mb-3">Lista atualizada sem recarregar a pagina.</p>
+                            <div class="list-group list-group-flush" id="restaurantesList">
+                                <div class="empty-state">Carregando restaurantes...</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script>
+    const statusOptions = ["Agendadas", "Canceladas", "Realizadas"];
+    const sectionMeta = {
+        dashboard: {
+            title: "Dashboard",
+            subtitle: "Monte agendamentos e acompanhe a agenda de visitas em um unico fluxo."
+        },
+        nutricionistas: {
+            title: "Nutricionista",
+            subtitle: "Cadastre profissionais e acompanhe a lista de nutricionistas cadastrados."
+        },
+        restaurantes: {
+            title: "Restaurante",
+            subtitle: "Cadastre restaurantes e consulte as unidades disponiveis para visitas."
+        }
+    };
+
+    const sidebar = document.getElementById("sidebar");
+    const sidebarToggle = document.getElementById("sidebarToggle");
+    const navButtons = Array.from(document.querySelectorAll("#sidebarNav .nav-link"));
+    const views = Array.from(document.querySelectorAll(".section-view"));
+    const pageTitle = document.getElementById("pageTitle");
+    const pageSubtitle = document.getElementById("pageSubtitle");
+
+    const nutricionistaForm = document.getElementById("nutricionistaForm");
+    const restauranteForm = document.getElementById("restauranteForm");
+    const agendamentoForm = document.getElementById("agendamentoForm");
+
+    const agNutricionista = document.getElementById("agNutricionista");
+    const agRestaurante = document.getElementById("agRestaurante");
+    const visitasTableBody = document.getElementById("visitasTableBody");
+    const nutricionistasList = document.getElementById("nutricionistasList");
+    const restaurantesList = document.getElementById("restaurantesList");
+    const visitCount = document.getElementById("visitCount");
+    const nutritionistCount = document.getElementById("nutritionistCount");
+    const restaurantCount = document.getElementById("restaurantCount");
+
+    sidebarToggle.addEventListener("click", () => {
+        sidebar.classList.toggle("show");
+    });
+
+    navButtons.forEach((button) => {
+        button.addEventListener("click", () => {
+            activateSection(button.dataset.section);
+            if (window.innerWidth < 992) {
+                sidebar.classList.remove("show");
+            }
+        });
+    });
+
+    document.getElementById("reloadVisitsButton").addEventListener("click", async () => {
+        await loadDashboard();
+    });
+
+    nutricionistaForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const payload = {
+            nome: document.getElementById("nutriNome").value.trim()
+        };
+
+        await submitJson("/nutricionistas", payload, "nutricionistaMessage", async () => {
+            nutricionistaForm.reset();
+            await initializeApp();
+            activateSection("nutricionistas");
+        });
+    });
+
+    restauranteForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const payload = {
+            nome: document.getElementById("restNome").value.trim(),
+            endereco: document.getElementById("restEndereco").value.trim(),
+            cep: document.getElementById("restCep").value.trim(),
+            telefone: document.getElementById("restTelefone").value.trim()
+        };
+
+        await submitJson("/restaurantes", payload, "restauranteMessage", async () => {
+            restauranteForm.reset();
+            await initializeApp();
+            activateSection("restaurantes");
+        });
+    });
+
+    agendamentoForm.addEventListener("submit", async (event) => {
+        event.preventDefault();
+
+        const hora = document.getElementById("agHora").value;
+        const payload = {
+            nutricionistaId: Number(agNutricionista.value),
+            restauranteId: Number(agRestaurante.value),
+            data: document.getElementById("agData").value,
+            hora: hora.length === 5 ? hora + ":00" : hora
+        };
+
+        await submitJson("/visitas", payload, "agendamentoMessage", async () => {
+            agendamentoForm.reset();
+            await initializeApp();
+            activateSection("dashboard");
+        });
+    });
+
+    async function initializeApp() {
+        try {
+            const [nutricionistas, restaurantes, visitas] = await Promise.all([
+                fetchJson("/nutricionistas"),
+                fetchJson("/restaurantes"),
+                fetchJson("/visitas")
+            ]);
+
+            renderNutricionistas(nutricionistas);
+            renderRestaurantes(restaurantes);
+            renderVisitas(visitas);
+            fillNutricionistasSelect(nutricionistas);
+            fillRestaurantesSelect(restaurantes);
+
+            nutritionistCount.textContent = String(nutricionistas.length);
+            restaurantCount.textContent = String(restaurantes.length);
+            visitCount.textContent = String(visitas.length);
+        } catch (error) {
+            showFeedback("visitasMessage", error.message, false);
+            renderNutricionistas([]);
+            renderRestaurantes([]);
+            renderVisitas([]);
+            nutritionistCount.textContent = "0";
+            restaurantCount.textContent = "0";
+            visitCount.textContent = "0";
+        }
+    }
+
+    async function loadDashboard() {
+        try {
+            const visitas = await fetchJson("/visitas");
+            renderVisitas(visitas);
+            visitCount.textContent = String(visitas.length);
+            showFeedback("visitasMessage", "Agenda recarregada com sucesso.", true);
+        } catch (error) {
+            showFeedback("visitasMessage", error.message, false);
+        }
+    }
+
+    async function updateStatus(visitaId) {
+        const select = document.getElementById("status-" + visitaId);
+        const status = select.value;
+
+        try {
+            await fetchJson("/visitas/" + visitaId + "/status", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ status })
+            });
+
+            showFeedback("visitasMessage", "Status da visita atualizado com sucesso.", true);
+            await loadDashboard();
+        } catch (error) {
+            showFeedback("visitasMessage", error.message, false);
+        }
+    }
+
+    async function submitJson(url, payload, feedbackId, onSuccess) {
+        try {
+            await fetchJson(url, {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(payload)
+            });
+
+            showFeedback(feedbackId, "Operacao realizada com sucesso.", true);
+            if (typeof onSuccess === "function") {
+                await onSuccess();
+            }
+        } catch (error) {
+            showFeedback(feedbackId, error.message, false);
+        }
+    }
+
+    function activateSection(section) {
+        const meta = sectionMeta[section];
+        pageTitle.textContent = meta.title;
+        pageSubtitle.textContent = meta.subtitle;
+
+        navButtons.forEach((button) => {
+            button.classList.toggle("active", button.dataset.section === section);
+        });
+
+        views.forEach((view) => {
+            view.classList.toggle("active", view.id === "view-" + section);
+        });
+    }
+
+    function fillNutricionistasSelect(items) {
+        agNutricionista.innerHTML = '<option value="">Selecione</option>';
+        items.forEach((item) => {
+            agNutricionista.insertAdjacentHTML(
+                "beforeend",
+                '<option value="' + item.id + '">' + escapeHtml(item.nome) + "</option>"
+            );
+        });
+    }
+
+    function fillRestaurantesSelect(items) {
+        agRestaurante.innerHTML = '<option value="">Selecione</option>';
+        items.forEach((item) => {
+            agRestaurante.insertAdjacentHTML(
+                "beforeend",
+                '<option value="' + item.id + '">' + escapeHtml(item.nome) + "</option>"
+            );
+        });
+    }
+
+    function renderNutricionistas(items) {
+        clearFeedback("nutricionistaMessage");
+
+        if (!items || items.length === 0) {
+            nutricionistasList.innerHTML = '<div class="empty-state">Nenhum nutricionista cadastrado.</div>';
+            return;
+        }
+
+        nutricionistasList.innerHTML = items.map((item) => `
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-center gap-3 flex-wrap">
+                    <div>
+                        <strong>${escapeHtml(item.nome)}</strong>
+                        <div class="text-muted small">ID ${item.id}</div>
+                    </div>
+                    <span class="badge text-bg-light rounded-pill">Ativo</span>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function renderRestaurantes(items) {
+        clearFeedback("restauranteMessage");
+
+        if (!items || items.length === 0) {
+            restaurantesList.innerHTML = '<div class="empty-state">Nenhum restaurante cadastrado.</div>';
+            return;
+        }
+
+        restaurantesList.innerHTML = items.map((item) => `
+            <div class="list-group-item">
+                <div class="d-flex justify-content-between align-items-start gap-3 flex-wrap">
+                    <div>
+                        <strong>${escapeHtml(item.nome)}</strong>
+                        <div class="text-muted small">${escapeHtml(item.endereco || "Endereco nao informado")}</div>
+                        <div class="text-muted small">CEP ${escapeHtml(item.cep || "-")} | ${escapeHtml(item.telefone || "-")}</div>
+                    </div>
+                    <span class="badge text-bg-light rounded-pill">Disponivel</span>
+                </div>
+            </div>
+        `).join("");
+    }
+
+    function renderVisitas(items) {
+        clearFeedback("visitasMessage");
+
+        if (!items || items.length === 0) {
+            visitasTableBody.innerHTML = '<tr><td colspan="6" class="empty-state">Nenhuma visita cadastrada.</td></tr>';
+            return;
+        }
+
+        const sortedItems = [...items].sort((left, right) => {
+            return (left.data + "T" + left.hora).localeCompare(right.data + "T" + right.hora);
+        });
+
+        visitasTableBody.innerHTML = sortedItems.map((item) => {
+            const status = item.status || "Agendadas";
+
+            return `
+                <tr>
+                    <td>${formatDate(item.data)}</td>
+                    <td>${formatTime(item.hora)}</td>
+                    <td>${escapeHtml(item.nutricionista?.nome || "-")}</td>
+                    <td>${escapeHtml(item.restaurante?.nome || "-")}</td>
+                    <td><span class="badge-status badge-${escapeHtml(status)}">${escapeHtml(status)}</span></td>
+                    <td>
+                        <div class="d-flex gap-2 flex-wrap">
+                            <select id="status-${item.id}" class="form-select form-select-sm">
+                                ${statusOptions.map((option) => `
+                                    <option value="${option}" ${option === status ? "selected" : ""}>${option}</option>
+                                `).join("")}
+                            </select>
+                            <button type="button" class="btn btn-light btn-sm" onclick="updateStatus(${item.id})">Salvar</button>
+                        </div>
+                    </td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    async function fetchJson(url, options = {}) {
+        const response = await fetch(url, options);
+        const text = await response.text();
+        let data = null;
+
+        if (text) {
+            try {
+                data = JSON.parse(text);
+            } catch (error) {
+                data = text;
+            }
+        }
+
+        if (!response.ok) {
+            throw new Error(data?.message || data?.error || "Nao foi possivel concluir a operacao.");
+        }
+
+        return data;
+    }
+
+    function showFeedback(elementId, message, success) {
+        const element = document.getElementById(elementId);
+        element.textContent = message;
+        element.className = "feedback show " + (success ? "success" : "error");
+    }
+
+    function clearFeedback(elementId) {
+        const element = document.getElementById(elementId);
+        element.textContent = "";
+        element.className = "feedback";
+    }
+
+    function formatDate(value) {
+        if (!value) {
+            return "-";
+        }
+
+        const parts = value.split("-");
+        return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : value;
+    }
+
+    function formatTime(value) {
+        return value ? value.slice(0, 5) : "-";
+    }
+
+    function escapeHtml(value) {
+        return String(value)
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#39;");
+    }
+
+    initializeApp();
+    window.updateStatus = updateStatus;
+</script>
 </body>
 </html>

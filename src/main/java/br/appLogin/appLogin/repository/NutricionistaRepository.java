@@ -1,4 +1,7 @@
 package br.appLogin.appLogin.repository;
 
-public interface NutricionistaRepository {
+import br.appLogin.appLogin.Model.Nutricionista;
+import org.springframework.data.jpa.repository.JpaRepository;
+
+public interface NutricionistaRepository extends JpaRepository<Nutricionista, Long> {
 }
